@@ -30,7 +30,7 @@ CLI. Local development needs no Agent Engine sign-in.
 ```bash
 cd agents/trip-planner
 cp env.example .env   # then set LLM_API_KEY (Gemini) and VOYAGE_API_KEY
-scripts/start.sh      # MCP server, `agentengine dev up`, then the sample data and indexes
+scripts/start.sh      # MCP server, `agentengine dev up`, then the sample data
 ```
 
 Open the playground at `http://localhost:3000`. Stop the stack with

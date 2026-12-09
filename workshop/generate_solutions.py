@@ -182,7 +182,9 @@ def main() -> int:
     extra = [
         str(p.relative_to(SOLUTIONS))
         for p in SOLUTIONS.rglob("*")
-        if p.is_file() and str(p.relative_to(SOLUTIONS)) not in expected
+        if p.is_file()
+        and "__pycache__" not in p.parts
+        and str(p.relative_to(SOLUTIONS)) not in expected
     ]
 
     problems = []
