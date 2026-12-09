@@ -1,0 +1,22 @@
+# Local services exposed by the app during `agentengine dev`.
+# Most host ports are assigned randomly so multiple agents can run at once.
+# The playground stays pinned to 3000 because it is the primary browser UI.
+# To pin another service, uncomment its block, change the port, and restart
+# the local stack.
+services:
+  playground:
+    port: 3000
+  # Pinned so the invocation API is at a known address.
+  oe:
+    port: 8000  # Orchestration Engine HTTP API.
+  # aer:
+  #   port: 8001  # Agent Execution Runtime.
+  # tool:
+  #   port: 8002  # Tool execution runtime.
+  # memory-server:
+  #   port: 8081  # Long-term memory service.
+  # Local Atlas cluster. Pinned so scripts/seed_data.py can reach it at
+  # mongodb://localhost:27017.
+  mongodb:
+    local: true
+    port: 27017
