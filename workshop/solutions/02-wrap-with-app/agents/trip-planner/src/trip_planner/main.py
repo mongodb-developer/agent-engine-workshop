@@ -1,4 +1,4 @@
-"""Travel agent built with LangGraph, running on Atlas Agent Engine."""
+"""Travel agent Atlas Agent Engine template."""
 
 from __future__ import annotations
 

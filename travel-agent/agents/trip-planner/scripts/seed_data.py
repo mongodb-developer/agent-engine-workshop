@@ -5,9 +5,8 @@
 """Load the flights and listings in data/ into MongoDB.
 
 Reads MONGODB_URI and MONGODB_DATABASE from the environment or from .env in the
-current directory. With no MONGODB_URI, it uses the local Atlas cluster that
-`agentengine dev up` starts on port 27017 (see dev.yaml). Re-running replaces the
-flights and listings collections.
+current directory, and uses the local cluster when MONGODB_URI is empty.
+Re-running replaces the flights and listings collections.
 """
 
 import json

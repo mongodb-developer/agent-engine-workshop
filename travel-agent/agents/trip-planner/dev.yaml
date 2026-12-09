@@ -6,7 +6,6 @@
 services:
   playground:
     port: 3000
-  # Pinned so the invocation API is at a known address.
   oe:
     port: 8000  # Orchestration Engine HTTP API.
   # aer:
@@ -15,8 +14,7 @@ services:
   #   port: 8002  # Tool execution runtime.
   # memory-server:
   #   port: 8081  # Long-term memory service.
-  # Local Atlas cluster. Pinned so scripts/seed_data.py can reach it at
-  # mongodb://localhost:27017.
+  # Local Atlas cluster.
   mongodb:
     local: true
     port: 27017

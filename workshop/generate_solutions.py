@@ -1,17 +1,12 @@
 #!/usr/bin/env python3
 """Regenerate workshop/solutions/ from travel-agent/ and workshop/starter/.
 
-Each solution is the state of the exercise files after one challenge. Writing
-them by hand means a copy of every fix per stage, so they are derived instead:
-from the finished agent in travel-agent/, with later challenges' changes
-undone. Code that only the pre-migration agent has, such as load_mcp_tools,
-is taken from the starter.
+Each solution is the finished agent with later challenges' changes undone.
 
     python3 workshop/generate_solutions.py            # write
     python3 workshop/generate_solutions.py --check    # fail if stale
 
---check also fails if the starter's unchanged code has drifted from the
-finished agent's.
+--check also fails if the starter's shared code drifts from travel-agent/.
 """
 
 import argparse
