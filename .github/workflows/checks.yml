@@ -1,0 +1,88 @@
+name: checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  solutions-in-sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # The solutions are generated from travel-agent/. This fails if someone edits
+      # one directly, changes travel-agent/ without regenerating, or lets the
+      # starter's untouched code drift from the finished agent's.
+      - run: python3 workshop/generate_solutions.py --check
+
+  starter-placeholders:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # The starter is the exercise; losing a marker means shipping an answer.
+      # The counts here are the exercise itself.
+      - name: starter files still have their markers
+        run: |
+          set -eu
+          count() { grep -c "$1" "workshop/starter/$2"; }
+          main=$(count 'TODO(challenge' agents/trip-planner/src/trip_planner/main.py)
+          tools=$(count 'TODO(challenge' agents/trip-planner/src/trip_planner/tools.py)
+          manifest=$(count '<[A-Z_]\{3,\}>' agents/trip-planner/agent.yaml)
+          config=$(count '<[A-Z_]\{3,\}>' project-config.yaml)
+          echo "main.py: $main, tools.py: $tools, agent.yaml: $manifest, project-config.yaml: $config"
+          test "$main" -ge 9
+          test "$tools" -ge 1
+          test "$manifest" -ge 7
+          test "$config" -ge 2
+
+  no-markers-in-finished-agent:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # travel-agent/ is the finished agent and must run as-is.
+      - run: |
+          set -eu
+          if grep -rn -e 'TODO(challenge' -e '<[A-Z_]\{3,\}>' travel-agent/; then
+            echo "travel-agent/ must not contain workshop markers" >&2
+            exit 1
+          fi
+          echo "no markers in travel-agent/"
+
+  lock-in-sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # The VM image installs from uv.lock with --frozen, so it must match pyproject.toml.
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.9"
+      - run: uv lock --check
+        working-directory: travel-agent/agents/trip-planner
+
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 -m compileall -q travel-agent workshop
+      - name: YAML files parse
+        run: |
+          pip install --quiet pyyaml
+          python3 - <<'PY'
+          import pathlib, sys, yaml
+          bad = []
+          for p in sorted(pathlib.Path(".").glob("**/*.yaml")):
+              if ".git" in p.parts:
+                  continue
+              try:
+                  yaml.safe_load(p.read_text())
+              except yaml.YAMLError as e:
+                  bad.append(f"{p}: {e}")
+          print("\n".join(bad) or "all YAML parses")
+          sys.exit(1 if bad else 0)
+          PY

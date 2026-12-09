@@ -5,9 +5,8 @@ Agent Engine.
 
 - `travel-agent/`: the travel agent after migration. See its
   [README](travel-agent/README.md) to run it locally.
-
-Work in progress: the starter code attendees begin from, and the per-challenge
-solutions, are still to come.
+- `workshop/`: the starter attendees begin from, and the solution after each
+  challenge. See its [README](workshop/README.md).
 
 ## License
 

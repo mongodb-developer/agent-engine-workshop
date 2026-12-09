@@ -39,4 +39,4 @@ docker run -d --name "$MCP_CONTAINER" --restart unless-stopped \
 echo "Started MongoDB MCP server ($MCP_CONTAINER)"
 
 agentengine dev up "$@"
-uv run --frozen scripts/seed_data.py
+uv run --frozen python scripts/seed_data.py

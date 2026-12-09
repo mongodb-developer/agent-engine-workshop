@@ -1,0 +1,41 @@
+name: trip-planner
+# Python import path to the App instance: <module path>:<variable name>.
+entrypoint: trip_planner.main:app
+framework: langgraph
+# MongoDB MCP server. The agent calls its tools as mongodb__<tool>, for example
+# mongodb__aggregate. For local development this is the open-source MongoDB MCP
+# server, started by scripts/start.sh on the local stack's Docker network and
+# connected to the local Atlas cluster. Its ".mongodb" hostname matches the
+# local stack's proxy bypass for "mongodb", so calls go straight to the container.
+mcp:
+  servers:
+    mongodb:
+      transport: streamable_http
+      url: http://mcp.mongodb:3000/mcp
+      auth:
+        type: none
+      allowed_tools:
+        - list-collections
+        - collection-schema
+        - aggregate
+      timeout_seconds: 30
+# Which tools run in each sandbox, which secrets each sandbox can read, and
+# which outbound hosts it may reach.
+sandboxes:
+  agent:
+    secrets: ["*"]
+    tools: []
+    network:
+      egress_mode: allow_list
+      egress: []
+  tool:
+    secrets: ["*"]
+    tools:
+      - create_booking
+      - list_bookings
+    network:
+      egress_mode: allow_list
+      # The LLM host. Replace it if you switch providers.
+      egress:
+        - fqdn: generativelanguage.googleapis.com
+          ports: [443]

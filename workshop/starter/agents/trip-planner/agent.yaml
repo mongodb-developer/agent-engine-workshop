@@ -1,0 +1,42 @@
+# The agent manifest: how Agent Engine runs this agent. Fill in each <PLACEHOLDER>.
+name: trip-planner
+# Python import path to the App instance: <module path>:<variable name>.
+entrypoint: <ENTRYPOINT>
+framework: langgraph
+# MongoDB MCP server. Agent Engine connects to it and hands the agent its tools as
+# mongodb__<tool>, for example mongodb__aggregate. Locally this is the open-source
+# MongoDB MCP server, which scripts/start.sh runs next to the stack.
+mcp:
+  servers:
+    mongodb:
+      transport: streamable_http
+      url: http://mcp.mongodb:3000/mcp
+      auth:
+        type: none
+      # The MCP server's tools the agent may call, by their MCP names.
+      allowed_tools:
+        - <MCP_TOOL>
+        - <MCP_TOOL>
+        - <MCP_TOOL>
+      timeout_seconds: 30
+# Which tools run in each sandbox, which secrets each sandbox can read, and
+# which outbound hosts it may reach.
+sandboxes:
+  agent:
+    secrets: ["*"]
+    tools: []
+    network:
+      egress_mode: allow_list
+      egress: []
+  tool:
+    secrets: ["*"]
+    # The App's own tools, from tools.py.
+    tools:
+      - <BOOKING_TOOL>
+      - <BOOKING_TOOL>
+    network:
+      egress_mode: allow_list
+      # Model calls run in this sandbox, so it must reach the LLM's API.
+      egress:
+        - fqdn: <LLM_API_HOST>
+          ports: [443]
