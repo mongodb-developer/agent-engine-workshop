@@ -1,10 +1,7 @@
 name: trip-planner
 # Python import path to the App instance: <module path>:<variable name>.
-entrypoint: trip_planner.main:app
+entrypoint: <CODE_BLOCK_12>
 framework: langgraph
-# Memory requires VOYAGE_API_KEY. Memory settings are in project-config.yaml at the project root.
-features:
-  memory: true
 # MongoDB MCP server, started by scripts/start.sh. The agent calls its tools as
 # mongodb__<tool>, for example mongodb__aggregate.
 mcp:
@@ -14,10 +11,8 @@ mcp:
       url: http://mcp.mongodb:3000/mcp
       auth:
         type: none
-      allowed_tools:
-        - list-collections
-        - collection-schema
-        - aggregate
+      # The MCP tools the agent may call
+      allowed_tools: <CODE_BLOCK_13>
       timeout_seconds: 30
 # Which tools run in each sandbox, which secrets each sandbox can read, and
 # which outbound hosts it may reach.
@@ -30,12 +25,11 @@ sandboxes:
       egress: []
   tool:
     secrets: ["*"]
-    tools:
-      - create_booking
-      - list_bookings
+    # The App's tools that run in this sandbox
+    tools: <CODE_BLOCK_14>
     network:
       egress_mode: allow_list
-      # The LLM host (replace it if you switch providers).
-      egress:
-        - fqdn: generativelanguage.googleapis.com
-          ports: [443]
+      # The hosts this sandbox may reach: the Gemini API, for model calls
+      egress: <CODE_BLOCK_15>
+# Memory requires VOYAGE_API_KEY. Memory settings are in project-config.yaml at the project root.
+# <CODE_BLOCK_16>

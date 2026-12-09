@@ -6,7 +6,7 @@ import logging
 from typing import Annotated, TypedDict
 
 from dotenv import load_dotenv
-from langchain_core.messages import AIMessage, AnyMessage, ToolCall, ToolMessage
+from langchain_core.messages import AIMessage, AnyMessage, HumanMessage, ToolCall, ToolMessage
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 from langchain_core.runnables import RunnableConfig
 from langgraph.graph import END, START, StateGraph
@@ -16,21 +16,24 @@ from langgraph.types import interrupt
 from agent_engine_sdk_langgraph import App
 
 from trip_planner.llm import build_llm
-from trip_planner.system_message import SYSTEM_PROMPT
+from trip_planner.system_message import MEMORY_PROMPT, SYSTEM_PROMPT
 from trip_planner.tools import database_name, register, restrict_to_catalog
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(levelname)-8s | %(message)s")
 logger = logging.getLogger(__name__)
 load_dotenv()
 
-app = App(app_name="trip-planner")
+# Create the Agent Engine App, named "trip-planner"
+app = <CODE_BLOCK_1>
 
-register(app)
+# Register the booking tools from tools.py with the App
+<CODE_BLOCK_2>
 
 
 class TravelAgentState(TypedDict):
     messages: Annotated[list[AnyMessage], add_messages]
     approved: bool  # the traveler's decision on a pending booking
+    memories: str
 
 
 def pending_tool_calls(state: TravelAgentState) -> list[ToolCall]:
@@ -39,16 +42,34 @@ def pending_tool_calls(state: TravelAgentState) -> list[ToolCall]:
     return last.tool_calls if isinstance(last, AIMessage) else []
 
 
-@app.entrypoint
+def recall(messages: list) -> str:
+    """Return long-term memories relevant to the latest user message."""
+    query = next((m.text for m in reversed(messages) if isinstance(m, HumanMessage)), "")
+    memories = ""
+    if query:
+        try:
+            memories = app.memory.build_context(query=query, max_tokens=2000).formatted_context
+        except Exception:
+            logger.warning("Memory recall failed; continuing without memories", exc_info=True)
+    if isinstance(memories, list):
+        memories = "\n".join(str(m.get("content", m)) for m in memories)
+    logger.info("Recalled long-term memories" if memories else "No long-term memories found")
+    return memories or "None yet."
+
+
+# Mark build_agent as the function Agent Engine calls to build the graph
+<CODE_BLOCK_3>
 def build_agent() -> CompiledStateGraph:
     """Build the LangGraph agent."""
     logger.info("Building trip-planner graph")
-    llm = app.llm(build_llm())
-    tools = app.get_tools()
+    # Route calls to the model from build_llm() through the App
+    llm = <CODE_BLOCK_4>
+    # Get the booking tools and the MongoDB MCP tools from the App
+    tools = <CODE_BLOCK_5>
     tools_map = {t.name: t for t in tools}
     prompt = ChatPromptTemplate.from_messages(
         [
-            ("system", SYSTEM_PROMPT),
+            ("system", SYSTEM_PROMPT + MEMORY_PROMPT),
             MessagesPlaceholder(variable_name="messages"),
         ]
     ).partial(
@@ -56,11 +77,17 @@ def build_agent() -> CompiledStateGraph:
         tool_names=", ".join(tools_map),
         database=database_name(),
     )
-    llm_with_tools = prompt | llm.bind_tools(app.get_tool_schemas())
+    # Bind the App's tool schemas to the model
+    llm_with_tools = prompt | <CODE_BLOCK_6>
 
     def agent_node(state: TravelAgentState) -> dict:
-        response = llm_with_tools.invoke({"messages": state["messages"]})
-        return {"messages": [response]}
+        messages = state["messages"]
+        # Recall once per user turn; the tool-calling steps that follow reuse it
+        memories = state.get("memories")
+        if memories is None or isinstance(messages[-1], HumanMessage):
+            memories = recall(messages)
+        response = llm_with_tools.invoke({"messages": messages, "memories": memories})
+        return {"messages": [response], "memories": memories}
 
     def tool_node(state: TravelAgentState, config: RunnableConfig) -> dict:
         results = []
@@ -128,12 +155,14 @@ def build_agent() -> CompiledStateGraph:
     builder.add_conditional_edges(
         "agent", route_tools, {"tools": "tools", "confirm": "confirm", END: END}
     )
-    return builder.compile(checkpointer=app.checkpointer())
+    # Save the graph's state with the App's checkpointer
+    return builder.compile(checkpointer=<CODE_BLOCK_7>)
 
 
 def main() -> None:
     """Run the travel agent."""
-    app.run()
+    # Let the App serve the agent
+    <CODE_BLOCK_8>
 
 
 if __name__ == "__main__":

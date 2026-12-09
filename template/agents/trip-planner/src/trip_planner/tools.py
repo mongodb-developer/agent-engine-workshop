@@ -1,6 +1,6 @@
 """Booking tools and checks for MongoDB MCP calls.
 
-The agent searches flights and listings with MongoDB MCP tools (see load_mcp_tools in main.py).
+The agent searches flights and listings with MongoDB MCP tools (see agent.yaml).
 """
 
 from __future__ import annotations
@@ -12,10 +12,9 @@ from datetime import datetime, timezone
 from functools import cache
 from typing import Any, Literal
 
+from agent_engine_sdk_langgraph import App
 from bson import json_util
 from langchain_core.messages import ToolCall
-from langchain_core.runnables import RunnableConfig
-from langchain_core.tools import tool
 from pymongo import MongoClient
 from pymongo.database import Database
 
@@ -142,68 +141,65 @@ def validate_booking(
     }
 
 
-def current_user_id(config: RunnableConfig) -> str:
-    user_id = config.get("configurable", {}).get("user_id")
-    if not user_id:
-        raise RuntimeError("user_id is required but missing from the run's config")
-    return user_id
+def register(app: App) -> None:
 
+    def current_user_id() -> str:
+        # Get the ID of the user calling the agent from the App
+        user_id = <CODE_BLOCK_9>
+        if not user_id:
+            raise RuntimeError("user_id is required but missing from the current request")
+        return user_id
 
-# TODO(challenge 2): Register these tools with the App instead, and get the
-# current user from the App rather than from the run's config.
-@tool
-def create_booking(
-    booking_type: Literal["flight", "accommodation"],
-    item_name: str,
-    destination: str,
-    traveler_name: str,
-    config: RunnableConfig,
-    travelers: int = 1,
-    nights: int = 1,
-) -> str:
-    """Book a flight or an accommodation at its catalog price.
+    # Register create_booking as an App tool
+    <CODE_BLOCK_10>
+    def create_booking(
+        booking_type: Literal["flight", "accommodation"],
+        item_name: str,
+        destination: str,
+        traveler_name: str,
+        travelers: int = 1,
+        nights: int = 1,
+    ) -> str:
+        """Book a flight or an accommodation at its catalog price.
 
-    Args:
-        booking_type: Either "flight" or "accommodation".
-        item_name: Flight number for flights, or listing name for accommodation.
-        destination: Destination city, e.g. "Barcelona".
-        traveler_name: Full name of the traveler making the booking.
-        travelers: Number of travelers. Defaults to 1.
-        nights: Number of nights, for accommodation. Defaults to 1.
-    """
-    try:
-        details = validate_booking(booking_type, item_name, destination, travelers, nights)
-    except ValueError as e:
-        return f"Error: {e}"
-    get_database()["bookings"].insert_one(
-        {
-            "user_id": current_user_id(config),
-            "booking_type": booking_type,
-            "item_name": item_name,
-            "destination": destination,
-            "traveler_name": traveler_name,
-            "travelers": travelers,
-            **details,
-            "created_at": datetime.now(timezone.utc),
-        }
-    )
-    logger.info("Created %s booking: %s to %s", booking_type, item_name, destination)
-    return (
-        f"Booked {booking_type} to {destination}: {item_name}. "
-        f"Total price ${details['price_usd']:.2f} for {travelers} travelers."
-    )
+        Args:
+            booking_type: Either "flight" or "accommodation".
+            item_name: Flight number for flights, or listing name for accommodation.
+            destination: Destination city, e.g. "Barcelona".
+            traveler_name: Full name of the traveler making the booking.
+            travelers: Number of travelers. Defaults to 1.
+            nights: Number of nights, for accommodation. Defaults to 1.
+        """
+        try:
+            details = validate_booking(booking_type, item_name, destination, travelers, nights)
+        except ValueError as e:
+            return f"Error: {e}"
+        get_database()["bookings"].insert_one(
+            {
+                "user_id": current_user_id(),
+                "booking_type": booking_type,
+                "item_name": item_name,
+                "destination": destination,
+                "traveler_name": traveler_name,
+                "travelers": travelers,
+                **details,
+                "created_at": datetime.now(timezone.utc),
+            }
+        )
+        logger.info("Created %s booking: %s to %s", booking_type, item_name, destination)
+        return (
+            f"Booked {booking_type} to {destination}: {item_name}. "
+            f"Total price ${details['price_usd']:.2f} for {travelers} travelers."
+        )
 
-
-@tool
-def list_bookings(config: RunnableConfig) -> str:
-    """List the current user's bookings, newest first."""
-    bookings = (
-        get_database()["bookings"]
-        .find({"user_id": current_user_id(config)}, {"_id": 0, "user_id": 0})
-        .sort("created_at", -1)
-        .limit(MAX_RESULTS)
-    )
-    return json_util.dumps(list(bookings))
-
-
-TOOLS = [create_booking, list_bookings]
+    # Register list_bookings as an App tool
+    <CODE_BLOCK_11>
+    def list_bookings() -> str:
+        """List the current user's bookings, newest first."""
+        bookings = (
+            get_database()["bookings"]
+            .find({"user_id": current_user_id()}, {"_id": 0, "user_id": 0})
+            .sort("created_at", -1)
+            .limit(MAX_RESULTS)
+        )
+        return json_util.dumps(list(bookings))
