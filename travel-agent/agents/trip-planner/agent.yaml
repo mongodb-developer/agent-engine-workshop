@@ -5,11 +5,8 @@ framework: langgraph
 # Memory requires VOYAGE_API_KEY. Memory settings are in project-config.yaml at the project root.
 features:
   memory: true
-# MongoDB MCP server. The agent calls its tools as mongodb__<tool>, for example
-# mongodb__aggregate. For local development this is the open-source MongoDB MCP
-# server, started by scripts/start.sh on the local stack's Docker network and
-# connected to the local Atlas cluster. Its ".mongodb" hostname matches the
-# local stack's proxy bypass for "mongodb", so calls go straight to the container.
+# MongoDB MCP server, started by scripts/start.sh. The agent calls its tools as
+# mongodb__<tool>, for example mongodb__aggregate.
 mcp:
   servers:
     mongodb:
@@ -38,7 +35,7 @@ sandboxes:
       - list_bookings
     network:
       egress_mode: allow_list
-      # The LLM host. Replace it if you switch providers.
+      # The LLM host (replace it if you switch providers).
       egress:
         - fqdn: generativelanguage.googleapis.com
           ports: [443]

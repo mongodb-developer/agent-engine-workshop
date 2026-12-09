@@ -1,12 +1,6 @@
 #!/usr/bin/env bash
-# Start the local stack with the MongoDB MCP server next to it, then load the
-# sample catalog. Extra arguments are passed to `agentengine dev up`.
-#
-# The agent discovers its MCP tools when it starts, so the MCP server must be
-# running first. It also has to be on the stack's Docker network, which
-# `agentengine dev up` normally creates. This script creates that network
-# first, with the labels Docker Compose expects, so the MCP server can start
-# before the agent.
+# Start the MongoDB MCP server and the local stack, then load the catalog.
+# Extra arguments go to `agentengine dev up`.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -22,9 +16,8 @@ if ! docker network inspect "$NETWORK" >/dev/null 2>&1; then
     "$NETWORK" >/dev/null
 fi
 
-# Read-only MCP server for the local Atlas cluster. It publishes no host port:
-# only containers on the stack's network can reach it, which is why binding to
-# 0.0.0.0 inside the container is acceptable here.
+# The agent loads its MCP tools at startup, so the server goes on the stack's
+# network first. It publishes no host port.
 docker rm -f "$MCP_CONTAINER" >/dev/null 2>&1 || true
 docker run -d --name "$MCP_CONTAINER" --restart unless-stopped \
   --network "$NETWORK" --network-alias mcp.mongodb \
@@ -39,4 +32,4 @@ docker run -d --name "$MCP_CONTAINER" --restart unless-stopped \
 echo "Started MongoDB MCP server ($MCP_CONTAINER)"
 
 agentengine dev up "$@"
-uv run --frozen scripts/seed_data.py
+uv run --frozen python scripts/seed_data.py
