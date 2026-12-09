@@ -4,8 +4,7 @@ A LangGraph travel agent that searches flights and listings with the MongoDB MCP
 server and books them once the traveler approves. In this workshop you migrate it
 to MongoDB Atlas Agent Engine.
 
-Fill in the `TODO(challenge N)` comments in the code and the `<PLACEHOLDER>`
-values in the YAML files. Each challenge tells you which ones.
+Each challenge tells you which `TODO(challenge N)` comments to fill in.
 
 | File | What it is |
 |---|---|

@@ -5,9 +5,10 @@ memory:
     model: "voyage-4-large"
     dimension: 1024
   # LLM that extracts long-term memories from conversations
+  # TODO(challenge 6): Set the provider and model.
   extraction_llm:
-    provider: <PROVIDER>
-    model: <MODEL>
+    provider:
+    model:
     api_key_secret: LLM_API_KEY
   extraction:
     enabled:

@@ -7,9 +7,8 @@
 | `generate_solutions.py` | Regenerates `solutions/` from `travel-agent/` and `starter/`. |
 
 The starter replaces four files: `main.py`, `tools.py`, `agent.yaml`, and
-`project-config.yaml`. Attendees fill in `TODO(challenge N)` comments and
-`<PLACEHOLDER>` values. Code the migration doesn't touch must match
-`travel-agent/`.
+`project-config.yaml`. Attendees fill in each `TODO(challenge N)`. Code the
+migration doesn't touch must match `travel-agent/`.
 
 After changing `travel-agent/` or `starter/`, run:
 

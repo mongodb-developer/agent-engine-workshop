@@ -15,23 +15,23 @@ jobs:
           python-version: "3.12"
       - run: python3 workshop/generate_solutions.py --check
 
-  starter-placeholders:
+  starter-markers:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: starter files still have their markers
         run: |
           set -eu
-          count() { grep -c "$1" "workshop/starter/$2"; }
-          main=$(count 'TODO(challenge' agents/trip-planner/src/trip_planner/main.py)
-          tools=$(count 'TODO(challenge' agents/trip-planner/src/trip_planner/tools.py)
-          manifest=$(count '<[A-Z_]\{3,\}>' agents/trip-planner/agent.yaml)
-          config=$(count '<[A-Z_]\{3,\}>' project-config.yaml)
+          count() { grep -c 'TODO(challenge' "workshop/starter/$1"; }
+          main=$(count agents/trip-planner/src/trip_planner/main.py)
+          tools=$(count agents/trip-planner/src/trip_planner/tools.py)
+          manifest=$(count agents/trip-planner/agent.yaml)
+          config=$(count project-config.yaml)
           echo "main.py: $main, tools.py: $tools, agent.yaml: $manifest, project-config.yaml: $config"
           test "$main" -ge 9
           test "$tools" -ge 1
-          test "$manifest" -ge 7
-          test "$config" -ge 2
+          test "$manifest" -ge 5
+          test "$config" -ge 1
 
   no-markers-in-finished-agent:
     runs-on: ubuntu-latest
@@ -39,7 +39,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           set -eu
-          if grep -rn -e 'TODO(challenge' -e '<[A-Z_]\{3,\}>' travel-agent/; then
+          if grep -rn 'TODO(challenge' travel-agent/; then
             echo "travel-agent/ must not contain workshop markers" >&2
             exit 1
           fi
