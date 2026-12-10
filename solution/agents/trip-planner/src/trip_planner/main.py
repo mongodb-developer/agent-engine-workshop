@@ -55,13 +55,19 @@ def route_tools(state: GraphState):
     return "tools"
 
 
-# Agent Engine calls this function to build the agent
+# TODO: Mark the app's entrypoint. Agent Engine calls this function to build the graph that handles each request.
+# Hint: See Example: https://www.mongodb.com/docs/agentengine/sdk/python/packages/agent-engine-sdk-langgraph/docs/api/runtime/#app
 @app.entrypoint
 def build_agent():
-    # Route calls to the LLM through the App
+    # TODO: Route LLM calls through Agent Engine.
+    # Hint: https://www.mongodb.com/docs/agentengine/sdk/python/packages/agent-engine-sdk-langgraph/docs/api/runtime/#llm
+    # Hint: The LLM instance is defined in the `build_llm()` function.
     llm = app.llm(build_llm())
-    # Get the tools: `create_booking` and the MongoDB MCP tools listed in agent.yaml
+
+    # TODO: Get the tools from `app`.
+    # Hint: https://www.mongodb.com/docs/agentengine/sdk/python/packages/agent-engine-sdk-langgraph/docs/api/runtime/#get_tools
     tools = app.get_tools()
+
     tools_map = {tool.name: tool for tool in tools}
 
     # Create a prompt template which includes the system prompt and a placeholder for the `messages`
@@ -73,8 +79,11 @@ def build_agent():
     )
     # Pre-fill `top_k`, `tool_names` and `database` in the prompt template
     prompt = prompt.partial(top_k=5, tool_names=", ".join(tools_map), database=DATABASE)
-    # Bind the tool schemas to the `llm`
+
+    # TODO: Get the tool schemas from `app`.
+    # Hint: https://www.mongodb.com/docs/agentengine/sdk/python/packages/agent-engine-sdk-langgraph/docs/api/runtime/#get_tool_schemas
     bind_tools = llm.bind_tools(app.get_tool_schemas())
+
     # Chain the `prompt` with the tool-augmented LLM
     llm_with_tools = prompt | bind_tools
 
@@ -139,12 +148,16 @@ def build_agent():
         route_tools,
         {"tools": "tools", "confirm": "confirm", END: END},
     )
-    # Compile the graph with a checkpointer that saves its state to MongoDB
+
+    # TODO: Use Agent Engine's checkpointer to persist state and short-term memory.
+    # Hint: https://www.mongodb.com/docs/agentengine/sdk/python/packages/agent-engine-sdk-langgraph/docs/api/runtime/#checkpointer
     return graph.compile(checkpointer=app.checkpointer())
 
 
 def main() -> None:
     """Run the travel agent."""
+    # TODO: Start the agent's runtime.
+    # Hint: https://www.mongodb.com/docs/agentengine/sdk/python/packages/agent-engine-sdk-langgraph/docs/api/runtime/#run
     app.run()
 
 
