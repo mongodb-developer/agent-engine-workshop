@@ -23,6 +23,8 @@ MAX_RESULTS = 20
 
 
 # Define a custom tool to save booking details to MongoDB
+# TODO: Register the tool with Agent Engine.
+# Hint: See Example: https://www.mongodb.com/docs/agentengine/sdk/python/packages/agent-engine-sdk-langgraph/docs/api/runtime/#app
 @app.tool()
 def create_booking(
     booking_type: Literal["flight", "accommodation"],

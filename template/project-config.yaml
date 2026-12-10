@@ -10,8 +10,9 @@ memory:
     model: gemini-3.5-flash
     api_key_secret: LLM_API_KEY
   extraction:
-    # The kinds of memories to extract
+    # TODO: Configure the memory types to extract.
+    # Hint: We mainly care about user preferences and information from past trips.
+    # Hint: https://www.mongodb.com/docs/agentengine/add-features/memory-types/?client=python#choosing-a-memory-type
     enabled:
       - <CODE_BLOCK_15>
       - <CODE_BLOCK_16>
-      - <CODE_BLOCK_17>

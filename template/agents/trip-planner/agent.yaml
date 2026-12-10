@@ -1,9 +1,9 @@
 name: trip-planner
-# Python import path to the App instance: <module path>:<variable name>.
+# TODO: Set the entrypoint as `<module>:<App instance>`.
+# Hint: Use the import path of the module that builds the graph, and the name of the `App` object in it.
 entrypoint: <CODE_BLOCK_9>
 framework: langgraph
-# MongoDB MCP server, started by scripts/start.sh. The agent calls its tools as
-# mongodb__<tool>, for example mongodb__aggregate.
+# MongoDB MCP server configuration.
 mcp:
   servers:
     mongodb:
@@ -11,14 +11,13 @@ mcp:
       url: http://mcp.mongodb:3000/mcp
       auth:
         type: none
-      # The MCP tools the agent may call
+      # TODO: Set the MCP tools the agent may call: `list-collections`, `collection-schema`, `aggregate`.
       allowed_tools:
         - <CODE_BLOCK_10>
         - <CODE_BLOCK_11>
         - <CODE_BLOCK_12>
       timeout_seconds: 30
-# Which tools run in each sandbox, which secrets each sandbox can read, and
-# which outbound hosts it may reach.
+# Which tools run in each sandbox, which secrets each sandbox can read, and which outbound hosts it may reach.
 sandboxes:
   agent:
     secrets: ["*"]
@@ -28,15 +27,17 @@ sandboxes:
       egress: []
   tool:
     secrets: ["*"]
-    # The App's tools that run in this sandbox
+    # TODO: Set the tool(s) to run in the `tool` sandbox. Our agent has just one.
+    # Hint: See `tools.py`.
     tools:
       - <CODE_BLOCK_13>
     network:
       egress_mode: allow_list
-      # The hosts this sandbox may reach: the Gemini API, for model calls
+      # The hosts this sandbox may reach: Amazon Bedrock, for model calls
       egress:
-        - fqdn: generativelanguage.googleapis.com
+        - fqdn: bedrock-runtime.us-west-2.amazonaws.com
           ports: [443]
-# Memory requires VOYAGE_API_KEY. Memory settings are in project-config.yaml at the project root.
 features:
+  # TODO: Enable the memory service.
+  # Hint: https://www.mongodb.com/docs/agentengine/add-features/memory/#enable-memory
   <CODE_BLOCK_14>
