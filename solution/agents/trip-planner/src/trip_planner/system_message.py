@@ -9,7 +9,7 @@ The MCP server is already connected to the database: pass "preconfigured" as the
 argument of every MongoDB tool.
 
 You can perform write actions to create new bookings and store them to MongoDB using the
-`create_booking` tool. To see the traveler's existing bookings, use the `list_bookings` tool.
+`create_booking` tool.
 
 ALWAYS start by looking at the collections in the database with `mongodb__list_collections`.
 Then use `mongodb__collection_schema` to get the schema of the most relevant collections.

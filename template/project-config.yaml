@@ -7,10 +7,11 @@ memory:
   # LLM that extracts long-term memories from conversations
   extraction_llm:
     provider: gemini
-    model: <CODE_BLOCK_17>
+    model: gemini-3.5-flash
     api_key_secret: LLM_API_KEY
   extraction:
+    # The kinds of memories to extract
     enabled:
-      - semantic
-      - episodic
-      - preferences
+      - <CODE_BLOCK_15>
+      - <CODE_BLOCK_16>
+      - <CODE_BLOCK_17>

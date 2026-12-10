@@ -11,6 +11,7 @@ mcp:
       url: http://mcp.mongodb:3000/mcp
       auth:
         type: none
+      # The MCP tools the agent may call
       allowed_tools:
         - list-collections
         - collection-schema
@@ -27,12 +28,12 @@ sandboxes:
       egress: []
   tool:
     secrets: ["*"]
+    # The App's tools that run in this sandbox
     tools:
       - create_booking
-      - list_bookings
     network:
       egress_mode: allow_list
-      # The LLM host (replace it if you switch providers).
+      # The hosts this sandbox may reach: the Gemini API, for model calls
       egress:
         - fqdn: generativelanguage.googleapis.com
           ports: [443]
