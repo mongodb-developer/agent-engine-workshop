@@ -10,6 +10,7 @@ memory:
     model: gemini-3.5-flash
     api_key_secret: LLM_API_KEY
   extraction:
+    # The kinds of memories to extract
     enabled:
       - semantic
       - episodic
