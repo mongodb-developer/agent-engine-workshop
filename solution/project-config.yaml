@@ -9,6 +9,10 @@ memory:
     provider: gemini
     model: gemini-3.5-flash
     api_key_secret: LLM_API_KEY
+  # Extract memories after a session is idle for 1 minute, instead of the default 3.
+  background_extraction:
+    snapshot:
+      stale_minutes: 1
   extraction:
     # TODO: Configure the memory types to extract.
     # Hint: We mainly care about user preferences and information from past trips.
